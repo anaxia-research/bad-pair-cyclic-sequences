@@ -1,6 +1,6 @@
 # Bad pairs in cyclic binary sequences
 
-Code, certificates and logs for the paper *Proof of the Bad-Pair Conjecture for Cyclic Binary Sequences up to Radius Thirty-Two* by Deep Bhattacharjee.
+Code, certificates and logs for the paper *Proof of the Bad-Pair Conjecture for Cyclic Binary Sequences up to Radius Thirty-Four* by Deep Bhattacharjee.
 
 ## The conjecture
 
@@ -16,24 +16,24 @@ the value reached by the periodic colouring `0^t 1^t 0^t 1^t ...`. They checked 
 
 ## What the paper proves
 
-* `a_k = z_k` for every `k <= 32`: exact computer proof with a checkable integer certificate (`S1_exact_check`).
-* `a_k >= z_k - δ_k` with `δ_k < 0.02` for every `33 <= k <= 100`: exact rational sum-of-squares certificates (`S4_sum_of_squares`).
+* `a_k = z_k` for every `k <= 34`: exact computer proof with a checkable integer certificate (`S1_exact_check`).
+* `a_k >= z_k - δ_k` with `δ_k < 0.016` for every `35 <= k <= 100`: exact rational sum-of-squares certificates (`S4_sum_of_squares`).
 * For every `k`: the bound holds for every colouring in which any two neighbouring runs have total length at least `k`; the general case reduces to one inequality for blocks of short runs, proved for blocks of total length at most `k+1` and for blocks of at most four runs (`S2_identity`, `S3_blocks` check the formulas).
 
 ## Files
 
 | Folder | Contents |
 |---|---|
-| `S1_exact_check/` | `verify.c`: Bellman–Ford on the de Bruijn graph of `k`-bit words with integer weights `den·cost − num`, 16-bit potentials, edge-by-edge re-check, direct count for `(0^t 1^t)^m`. `verify_k1-32.log`: every line ends with `RESULT: a_k = z_k` and `certificate_violations=0`. |
+| `S1_exact_check/` | `verify.c`: Bellman–Ford on the de Bruijn graph of `k`-bit words with integer weights `den·cost − num`; potentials kept equal on complementary words and stored in 12 bits; edge-by-edge re-check on the full graph; direct count for `(0^t 1^t)^m`. `verify_k1-34.log`: every line ends with `RESULT: a_k = z_k` and `certificate_violations=0`. |
 | `S2_identity/` | Exact checks of the run identity, the cluster splitting and the polynomial form of the block functional, with log. |
 | `S3_blocks/` | Exact checks for blocks of 2, 3 and 4 runs and an exhaustive search over blocks of up to 6 runs, with log. |
-| `S4_sum_of_squares/` | `certificates/cert_KNNN.txt` for `33 <= k <= 100`, the exact checker `check_cert.py`, its log, and `find_certificates.py` (how the certificates were found; needs `numpy` and `cvxpy`). |
+| `S4_sum_of_squares/` | `certificates/cert_KNNN.txt` for `35 <= k <= 100`, the exact checker `check_cert.py`, its log, and `find_certificates.py` (how the certificates were found; needs `numpy` and `cvxpy`). |
 
 ## How to run
 
 ```
 gcc -O2 -o verify S1_exact_check/verify.c
-for k in $(seq 1 32); do ./verify $k; done          # k = 32 needs 8 GiB and about 10 minutes
+for k in $(seq 1 34); do ./verify $k; done          # k = 34 needs 12 GiB and about 15 minutes
 python3 S2_identity/check_identity.py
 python3 S3_blocks/check_blocks.py
 python3 S4_sum_of_squares/check_cert.py S4_sum_of_squares/certificates/cert_K*.txt
@@ -41,7 +41,7 @@ python3 S4_sum_of_squares/check_cert.py S4_sum_of_squares/certificates/cert_K*.t
 
 The checkers use only the C and Python standard libraries.
 
-## Values of z_k for k <= 32
+## Values of z_k for k <= 34
 
 | k | z_k | k | z_k | k | z_k | k | z_k |
 |---|---|---|---|---|---|---|---|
@@ -53,6 +53,7 @@ The checkers use only the C and Python standard libraries.
 | 6 | 11/5 | 14 | 11/2 | 22 | 141/16 | 30 | 267/22 |
 | 7 | 13/5 | 15 | 65/11 | 23 | 157/17 | 31 | 138/11 |
 | 8 | 3 | 16 | 19/3 | 24 | 164/17 | 32 | 298/23 |
+|  |  |  |  | 33 | 107/8 | 34 | 331/24 |
 
 ## Licence
 
