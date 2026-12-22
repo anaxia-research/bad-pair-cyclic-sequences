@@ -1,0 +1,5 @@
+S2: identity, splitting and polynomial form confirmed on 2950 random words and 3000 random blocks (k = 3..12)
+
+real	0m1.607s
+user	0m1.547s
+sys	0m0.020s
