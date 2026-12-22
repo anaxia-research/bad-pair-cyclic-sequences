@@ -7,10 +7,13 @@
    iff no closed walk has negative weight, i.e. iff every cyclic sequence of
    length n >= 2k+1 has at least z_k*n bad pairs.  At the fixed point the
    potentials d satisfy d[u] <= d[v] + w(v->u) on every edge (a certificate);
-   this is re-checked edge by edge after convergence.                       */
+   this is re-checked edge by edge after convergence.
+   Potentials are stored as 16-bit integers (2^(k+1) bytes of memory); the
+   program stops with OVERFLOW if a value would leave the 16-bit range.     */
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <stdint.h>
 static long tau(long n){ return n>1 ? n*(n-1)/2 : 0; }
 static long gcd(long a,long b){ while(b){ long t=a%b; a=b; b=t; } return a; }
 int main(int argc,char**argv){
@@ -21,7 +24,7 @@ int main(int argc,char**argv){
   for(int t=1;t<=k+1;t++){ if(2*t<k) continue; long g=tau(t)+tau(k+1-t);
     if(num<0 || g*den<num*t){ num=g; den=t; tbest=t; } }
   long q=gcd(num,den); long N=num/q, D=den/q;
-  long V=1L<<k; int *d=malloc(V*sizeof(int)); if(!d){ printf("k=%d out of memory\n",k); return 1; }
+  long V=1L<<k; int16_t *d=malloc(V*sizeof(int16_t)); if(!d){ printf("k=%d out of memory\n",k); return 1; }
   for(long v=0;v<V;v++) d[v]=0;
   clock_t c0=clock(); int changed=1; long it=0;
   while(changed && it<=V+1){
@@ -31,7 +34,7 @@ int main(int argc,char**argv){
       int eq=b0? ones : (k-1)-ones;
       for(int x=0;x<2;x++){
         long u=((v<<1)|x)&(V-1); long c=eq+(x==b0); int w=(int)(D*c-N);
-        if(d[v]+w<d[u]){ d[u]=d[v]+w; changed=1; }
+        int nv=d[v]+w; if(nv<d[u]){ if(nv<-32000){ printf("k=%d OVERFLOW\n",k); return 1; } d[u]=(int16_t)nv; changed=1; }
       }
     }
   }
@@ -40,7 +43,7 @@ int main(int argc,char**argv){
   for(long v=0;v<V;v++){
     if(d[v]<dmin) dmin=d[v];
     int b0=(v>>(k-1))&1; int ones=__builtin_popcountl(v&((V>>1)-1)); int eq=b0? ones : (k-1)-ones;
-    for(int x=0;x<2;x++){ long u=((v<<1)|x)&(V-1); long c=eq+(x==b0); int w=(int)(D*c-N); if(d[u]>d[v]+w) viol++; }
+    for(int x=0;x<2;x++){ long u=((v<<1)|x)&(V-1); long c=eq+(x==b0); int w=(int)(D*c-N); if((int)d[u]>(int)d[v]+w) viol++; }
   }
   /* attainment: the cyclic word (0^t 1^t)^m with n=2tm >= 2k+1 has exactly z_k*n bad pairs (direct count) */
   long n=2*tbest; while(n<2*k+1) n+=2*tbest; long bad=0; for(long x=0;x<n;x++) for(int j=1;j<=k;j++){ int a=(x%(2*tbest))<tbest, b=(((x+j)%n)%(2*tbest))<tbest; if(a==b) bad++; }
