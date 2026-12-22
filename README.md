@@ -1,10 +1,10 @@
 # Bad pairs in cyclic binary sequences
 
-Code and logs for the paper *Proof of the Bad-Pair Conjecture for Cyclic Binary Sequences up to Radius Thirty-One* by Deep Bhattacharjee.
+Code, certificates and logs for the paper *Proof of the Bad-Pair Conjecture for Cyclic Binary Sequences up to Radius Thirty-Two* by Deep Bhattacharjee.
 
 ## The conjecture
 
-Colour the positions of a cycle of length `n` with two colours. For a radius `k`, a *bad pair* is a pair of positions at cyclic distance at most `k` that have the same colour. Let `a_k` be the least number of bad pairs per position, over all `n` and all colourings. Equivalently, `n·k − n·a_k` is the largest cut of the circulant graph `C_n^k`, asymptotically in `n`.
+Colour the positions of a cycle of length `n` with two colours. For a radius `k`, a *bad pair* is a pair of positions at cyclic distance at most `k` that have the same colour. Let `a_k` be the least number of bad pairs per position, over all `n >= 2k+1` and all colourings. Equivalently, `k − a_k` is the maximum-cut density of the powers of cycles `C_n^k`.
 
 Dębski, Lonc and Rzążewski (Discrete Applied Mathematics 225 (2017) 51–63) conjectured that
 
@@ -12,36 +12,36 @@ Dębski, Lonc and Rzążewski (Discrete Applied Mathematics 225 (2017) 51–63) 
 a_k = z_k = min over k/2 <= t <= k+1 of ( C(t,2) + C(k+1-t,2) ) / t ,
 ```
 
-which is the value reached by the periodic colouring `0^t 1^t 0^t 1^t ...`.
+the value reached by the periodic colouring `0^t 1^t 0^t 1^t ...`. They checked it for `k <= 5` and proved `a_k >= sqrt(2k(k-1)) - k`, which is within about `0.41` of `z_k`.
 
 ## What the paper proves
 
-* The conjecture holds for every `k <= 31` (exact computer proof with a checkable certificate, `src/verify.c`).
-* For every `k`: the bound holds for every colouring in which any two neighbouring runs have total length at least `k`.
-* For every `k`: the conjecture reduces to one inequality for clusters of short runs. This inequality is proved for clusters of total length at most `k+1` and for clusters of at most four runs.
+* `a_k = z_k` for every `k <= 32`: exact computer proof with a checkable integer certificate (`S1_exact_check`).
+* `a_k >= z_k - δ_k` with `δ_k < 0.02` for every `33 <= k <= 100`: exact rational sum-of-squares certificates (`S4_sum_of_squares`).
+* For every `k`: the bound holds for every colouring in which any two neighbouring runs have total length at least `k`; the general case reduces to one inequality for blocks of short runs, proved for blocks of total length at most `k+1` and for blocks of at most four runs (`S2_identity`, `S3_blocks` check the formulas).
 
 ## Files
 
-| File | What it does |
+| Folder | Contents |
 |---|---|
-| `src/verify.c` | For one radius `k`: computes `z_k`, runs Bellman–Ford on the de Bruijn graph of `k`-bit words with integer edge weights `den·cost − num`, re-checks the resulting potential on every edge, and counts the bad pairs of `(0^t 1^t)^m` directly. |
-| `src/check_identity.py` | Exact rational checks of the run identity, the cluster splitting and the polynomial form of the block functional, on random cyclic words. |
-| `src/check_blocks.py` | Exact checks of the closed forms for blocks of 2, 3 and 4 runs (`k <= 30`), the discriminant used for 3-run blocks, and an exhaustive search over blocks of up to 6 runs (`k <= 12`). |
-| `logs/verify_k1-31.log` | Output of `verify` for `k = 1, ..., 31`: every line ends with `RESULT: a_k = z_k` and `certificate_violations=0`. |
-| `logs/check_identity.log`, `logs/check_blocks.log` | Outputs of the two Python checks. |
+| `S1_exact_check/` | `verify.c`: Bellman–Ford on the de Bruijn graph of `k`-bit words with integer weights `den·cost − num`, 16-bit potentials, edge-by-edge re-check, direct count for `(0^t 1^t)^m`. `verify_k1-32.log`: every line ends with `RESULT: a_k = z_k` and `certificate_violations=0`. |
+| `S2_identity/` | Exact checks of the run identity, the cluster splitting and the polynomial form of the block functional, with log. |
+| `S3_blocks/` | Exact checks for blocks of 2, 3 and 4 runs and an exhaustive search over blocks of up to 6 runs, with log. |
+| `S4_sum_of_squares/` | `certificates/cert_KNNN.txt` for `33 <= k <= 100`, the exact checker `check_cert.py`, its log, and `find_certificates.py` (how the certificates were found; needs `numpy` and `cvxpy`). |
 
 ## How to run
 
 ```
-gcc -O2 -o verify src/verify.c
-for k in $(seq 1 31); do ./verify $k; done
-python3 src/check_identity.py
-python3 src/check_blocks.py
+gcc -O2 -o verify S1_exact_check/verify.c
+for k in $(seq 1 32); do ./verify $k; done          # k = 32 needs 8 GiB and about 10 minutes
+python3 S2_identity/check_identity.py
+python3 S3_blocks/check_blocks.py
+python3 S4_sum_of_squares/check_cert.py S4_sum_of_squares/certificates/cert_K*.txt
 ```
 
-`verify` uses `4·2^k` bytes of memory: 8 GiB for `k = 31`. On one core, `k = 31` takes about three minutes. The Python checks use only the standard library.
+The checkers use only the C and Python standard libraries.
 
-## Results
+## Values of z_k for k <= 32
 
 | k | z_k | k | z_k | k | z_k | k | z_k |
 |---|---|---|---|---|---|---|---|
@@ -52,7 +52,7 @@ python3 src/check_blocks.py
 | 5 | 7/4 | 13 | 51/10 | 21 | 42/5 | 29 | 82/7 |
 | 6 | 11/5 | 14 | 11/2 | 22 | 141/16 | 30 | 267/22 |
 | 7 | 13/5 | 15 | 65/11 | 23 | 157/17 | 31 | 138/11 |
-| 8 | 3 | 16 | 19/3 | 24 | 164/17 | | |
+| 8 | 3 | 16 | 19/3 | 24 | 164/17 | 32 | 298/23 |
 
 ## Licence
 

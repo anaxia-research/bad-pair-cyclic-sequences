@@ -1,6 +1,7 @@
 """S3. Exact checks for blocks of short runs (blocks with at most four runs).
  (a) closed forms for blocks with 2, 3, 4 runs and their nonnegativity, k <= 30;
- (b) the discriminant used for 3-run blocks, exact values for 3 <= k <= 11;
+ (b) the discriminant used for 3-run blocks, exact values for 3 <= k <= 31
+     (it is below -24 for 4 <= k <= 31; the paper uses k <= 12);
  (c) exhaustive enumeration of all blocks with at most 6 runs for k <= 12:
      the least value of X over blocks with at least 2 runs is 2."""
 from fractions import Fraction as F
@@ -36,8 +37,8 @@ for k in range(3, 31):
                     assert x4 >= 2
                     if mins[4] is None or x4 < mins[4][0]: mins[4] = (x4, k, (a, b, c, d))
 print("(a) closed forms hold and X>0 for 2, 3, 4 runs, k=3..30; least 3-run value", mins[3], "least 4-run value", mins[4])
-print("(b) discriminant -9k^2+18kz+z^2-14z+25 for k=3..11:")
-for k in range(3, 12):
+print("(b) discriminant -9k^2+18kz+z^2-14z+25 for k=3..31:")
+for k in range(3, 32):
     W, z, eps = data(k); D = -9*k*k + 18*k*z + z*z - 14*z + 25
     print("   k=%d z=%s Delta=%s" % (k, z, D))
 best = {}
